@@ -1,6 +1,8 @@
 import "../styles/Header.css";
 import type { ChatMode } from "../types/ChatMode";
 
+import { MoonStar , Sun, Menu } from 'lucide-react';
+
 interface HeaderProps {
     menuOpen: boolean;
     darkMode: boolean;
@@ -29,7 +31,7 @@ function Header({ menuOpen, onMenuClick, darkMode, onToggleTheme, mode, onModeCh
                 aria-label="Open menu"
                 onClick={onMenuClick}
             >
-                ☰
+                <Menu />
             </button>
             )}
 
@@ -55,7 +57,7 @@ function Header({ menuOpen, onMenuClick, darkMode, onToggleTheme, mode, onModeCh
                 title={darkMode ? "Switch to light mode" : "Switch to dark mode"}
                 onClick={onToggleTheme}
                 >
-                {darkMode ? "☾" : "☀"}
+                {darkMode ? <MoonStar /> : <Sun />}
             </button>
         </div>
     </header>

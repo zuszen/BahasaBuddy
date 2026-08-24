@@ -1,6 +1,8 @@
 import "../styles/Menu.css";
 import type { ChatMode } from "../types/ChatMode";
 
+import { X } from 'lucide-react';
+
 interface MenuProps {
   onClose: () => void;
   mode: ChatMode;
@@ -19,7 +21,7 @@ function Menu({ onClose, mode, onModeChange, onExport }: MenuProps) {
           onClick={onClose}
           aria-label="Close menu"
         >
-          ×
+          <X />
         </button>
       </div>
 

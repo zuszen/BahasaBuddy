@@ -55,6 +55,8 @@
   overflow-y: auto;
 }
 
+/* if width is less than 400px */
+
 @media (max-width: 400px) {
   .app {
     position: relative;
