@@ -113,6 +113,13 @@ app.post("/api/chat", async (req, res) => {
   }
 
   try {
+    if (exhaustedModels.size === models.length){
+      return res.status(429).json({
+        message: "All available models are currently unavailable. Please try again later.",
+      });
+
+    }
+
     for (const model of models) {
       // Skip models that have already reached their quota
       if (exhaustedModels.has(model)) {
@@ -131,14 +138,17 @@ app.post("/api/chat", async (req, res) => {
         console.log(`Successful model: ${model}`);
         break;
       } catch (error) {
+        const status = error.status || error.statusCode;
         lastError = error;
 
-        if (
-          error.code === "too_many_requests" ||
-          error.message?.includes("Quota exceeded")
-        ) {
-          console.log(`Quota reached for ${model}. Marking as exhausted.`);
+        if (status === 429) {
+          console.log(`Quota limit (429) reached for ${model}. Marking as exhausted.`);
           exhaustedModels.add(model);
+          continue;
+        }
+
+        if (status === 503) {
+          console.log(`Service unavailable (503) for ${model}. Trying next fallback model...`);
           continue;
         }
 
@@ -158,13 +168,10 @@ app.post("/api/chat", async (req, res) => {
   } catch (error) {
     console.error("Gemini error:", error);
 
-    if (
-      error.code === "too_many_requests" ||
-      error.message?.includes("Quota exceeded")
-    ) {
-      return res.status(429).json({
-        message:
-          "All available Gemini models have reached their current quota. Please try again later.",
+    const status = error.status || error.statusCode;
+    if (status === 429 || status === 503) {
+      return res.status(status).json({
+        message: "All available models are currently unavailable. Please try again later.",
       });
     }
 
