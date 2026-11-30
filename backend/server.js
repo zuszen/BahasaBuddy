@@ -6,8 +6,21 @@ const { GoogleGenAI } = require("@google/genai");
 
 const app = express();
 const PORT = process.env.PORT || 5000;
+const allowedOrigins = (process.env.FRONTEND_ORIGINS || "")
+  .split(",")
+  .map((origin) => origin.trim())
+  .filter(Boolean);
 
-app.use(cors());
+app.use((req, res, next) => {
+  const origin = req.get("Origin");
+
+  if (origin && !allowedOrigins.includes(origin)) {
+    return res.status(403).json({ message: "Origin not allowed." });
+  }
+
+  next();
+});
+app.use(cors({ origin: allowedOrigins }));
 app.use(express.json());
 
 const ai = new GoogleGenAI({
